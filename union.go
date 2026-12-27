@@ -2,6 +2,7 @@ package geometry
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"log/slog"
 
@@ -10,8 +11,14 @@ import (
 	"github.com/paulmach/orb/geojson"
 )
 
+var errNoFeatures = errors.New("no features to union")
+
 // UnionFeatures returns a `geojson.Feature` instance representing the union of all the features in 'features'
 func UnionFeatures(ctx context.Context, features ...*geojson.Feature) (*geojson.Feature, error) {
+
+	if len(features) == 0 {
+		return nil, errNoFeatures
+	}
 
 	first := features[0]
 	orb_geom := first.Geometry
@@ -79,6 +86,10 @@ func UnionFeatureCollection(ctx context.Context, cols ...*geojson.FeatureCollect
 				features = append(features, f)
 			}
 		}
+	}
+
+	if len(features) == 0 {
+		return nil, errNoFeatures
 	}
 
 	new_fc := geojson.NewFeatureCollection()
